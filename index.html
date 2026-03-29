@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DJ Sangønsker</title>
+  <meta name="description" content="En enkel og oversiktlig app for sangønsker til DJ. Fungerer på mobil og PC, med QR-kode og DJ-oversikt.">
+  <style>
+    :root{--bg:#09111f;--bg2:#13233f;--card:rgba(12,18,34,.88);--line:rgba(255,255,255,.10);--text:#f8fafc;--muted:#cbd5e1;--green:#22c55e;--green2:#16a34a;--yellow:#f59e0b;--red:#ef4444;--radius:20px;--shadow:0 18px 40px rgba(0,0,0,.30)}
+    *{box-sizing:border-box} html,body{margin:0;padding:0}
+    body{min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:radial-gradient(circle at top right, rgba(34,197,94,.16), transparent 25%),radial-gradient(circle at bottom left, rgba(59,130,246,.14), transparent 22%),linear-gradient(135deg,var(--bg),var(--bg2) 55%, #0f172a)}
+    .wrap{max-width:1180px;margin:0 auto;padding:20px}
+    .hero,.card,.stat,.wish{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+    .hero{padding:24px;margin-bottom:18px}.hero-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+    .brand{display:flex;gap:14px;align-items:center}.logo{width:70px;height:70px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--green),var(--green2));color:#052e16;font-weight:800;font-size:28px;flex-shrink:0;overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover;display:block}
+    h1{margin:0 0 8px;font-size:2rem} h2{margin:0 0 10px;font-size:1.25rem} h3{margin:0 0 4px;font-size:1.05rem} p{line-height:1.5}
+    .muted{color:var(--muted)} .small{font-size:.92rem}
+    .badge{padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:.95rem}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.tab{appearance:none;border:none;cursor:pointer;padding:11px 14px;border-radius:999px;font-weight:700;font-size:.95rem;background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--line)}.tab.active{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.4)}
+    .section{display:none}.section.active{display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{padding:18px}
+    label{display:block;margin:14px 0 7px;font-weight:700}
+    input,textarea,select{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-size:1rem;outline:none}
+    input:focus,textarea:focus,select:focus{border-color:rgba(34,197,94,.75);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+    textarea{min-height:100px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.inline{display:flex;gap:10px;flex-wrap:wrap}.inline>*{flex:1}
+    button{appearance:none;border:none;border-radius:14px;padding:13px 16px;font-size:1rem;font-weight:700;cursor:pointer}
+    .primary{background:var(--green);color:#052e16}.primary:hover{background:var(--green2);color:#fff}.secondary{background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--line)}.warning{background:rgba(245,158,11,.14);color:#fde68a;border:1px solid rgba(245,158,11,.25)}.danger{background:rgba(239,68,68,.12);color:#fecaca;border:1px solid rgba(239,68,68,.28)}
+    .ok,.err{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line)} .ok{background:rgba(34,197,94,.12);color:#dcfce7;border-color:rgba(34,197,94,.28)} .err{background:rgba(239,68,68,.12);color:#fecaca;border-color:rgba(239,68,68,.28)}
+    .qr-box{border:1px dashed var(--line);border-radius:18px;background:rgba(255,255,255,.04);padding:16px;text-align:center}.qr-img{width:min(100%,280px);aspect-ratio:1/1;background:#fff;border-radius:16px;padding:10px;display:block;margin:12px auto 8px}
+    .pc-box{margin-top:14px;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.search{max-width:280px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.stat{padding:14px}.n{font-size:1.55rem;font-weight:800}
+    .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.chip{padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer}.chip.active{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.4)}
+    .wish-list{display:grid;gap:12px}.wish{padding:14px}.meta{font-size:.92rem;color:var(--muted);margin-bottom:8px}.tags{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px}.tag{padding:6px 10px;border-radius:999px;border:1px solid var(--line);font-size:.86rem;background:rgba(255,255,255,.05)}.tag.new{background:rgba(34,197,94,.14)}.tag.playing{background:rgba(245,158,11,.15)}.tag.done{background:rgba(255,255,255,.06)}
+    .empty{border:1px dashed var(--line);border-radius:16px;padding:18px;text-align:center;color:var(--muted)}.footer{text-align:center;color:var(--muted);font-size:.92rem;margin:18px 0 8px} code{background:rgba(255,255,255,.08);padding:2px 6px;border-radius:6px;word-break:break-all}
+    @media (max-width:920px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}} @media (max-width:580px){.row,.inline{display:grid;grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.wrap{padding:14px}.hero,.card{padding:16px}h1{font-size:1.7rem}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="logo" id="logoBox">DJ</div>
+          <div>
+            <h1>DJ Sangønsker</h1>
+            <p class="muted">Ferdig app for mobil og PC. Gjestene kan sende inn ønsker, og DJ-en får en enkel oversikt.</p>
+          </div>
+        </div>
+        <div class="badge">Mobil + PC + QR-kode</div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-view="guest" type="button">Send inn ønske</button>
+        <button class="tab" data-view="dj" type="button">DJ-oversikt</button>
+        <button class="tab" data-view="info" type="button">Info</button>
+      </div>
+    </header>
+
+    <section id="guest" class="section active">
+      <div class="grid">
+        <div class="card">
+          <h2>Skriv inn sangønske</h2>
+          <p class="muted small">Kun sangtittel er obligatorisk. Resten kan fylles inn om ønskelig.</p>
+          <form id="wishForm">
+            <div class="row">
+              <div>
+                <label for="name">Navn</label>
+                <input id="name" type="text" placeholder="For eksempel: Maria">
+              </div>
+              <div>
+                <label for="tableInfo">Bord / sted</label>
+                <input id="tableInfo" type="text" placeholder="For eksempel: Bord 4">
+              </div>
+            </div>
+            <label for="song">Sangtittel *</label>
+            <input id="song" type="text" placeholder="For eksempel: Dancing Queen" required>
+            <div class="row">
+              <div>
+                <label for="artist">Artist</label>
+                <input id="artist" type="text" placeholder="For eksempel: ABBA">
+              </div>
+              <div>
+                <label for="genre">Sjanger</label>
+                <select id="genre">
+                  <option value="">Velg sjanger</option>
+                  <option>Pop</option><option>Rock</option><option>Country</option><option>Hip hop</option><option>R&B</option><option>Elektronisk</option><option>Dansband</option><option>Norsk</option><option>Annet</option>
+                </select>
+              </div>
+            </div>
+            <label for="message">Melding til DJ</label>
+            <textarea id="message" placeholder="For eksempel: Denne er til bursdagsbarnet 🎉"></textarea>
+            <div class="inline" style="margin-top:18px">
+              <button class="primary" type="submit">Send inn ønske</button>
+              <button class="secondary" type="reset">Tøm skjema</button>
+            </div>
+            <div id="okMsg" class="ok">Takk. Ønsket er lagret.</div>
+            <div id="errMsg" class="err">Du må skrive inn en sangtittel.</div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>QR-kode</h2>
+          <p class="muted small">Når appen ligger ute på nett, blir QR-koden laget automatisk fra adressen til siden.</p>
+          <div class="qr-box">
+            <div class="small muted">Skann for å åpne denne appen</div>
+            <img id="qrImg" class="qr-img" alt="QR-kode">
+            <div class="small" id="currentUrl"></div>
+          </div>
+          <div class="pc-box">
+            <h3>Bruk på PC</h3>
+            <p class="muted small" style="margin:0">Du kan åpne samme side på PC og bruke <strong>DJ-oversikt</strong> der, mens gjestene skanner QR-koden med mobil.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dj" class="section">
+      <div class="card">
+        <div class="topbar">
+          <div>
+            <h2>Oversikt for DJ</h2>
+            <div class="muted small">Her ser du ønskene som er lagret i appen på denne enheten.</div>
+          </div>
+          <input id="searchInput" class="search" type="search" placeholder="Søk etter sang eller artist">
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="small muted">Totalt</div><div class="n" id="statTotal">0</div></div>
+          <div class="stat"><div class="small muted">Nye</div><div class="n" id="statNew">0</div></div>
+          <div class="stat"><div class="small muted">Spilles nå</div><div class="n" id="statPlaying">0</div></div>
+          <div class="stat"><div class="small muted">Ferdig</div><div class="n" id="statDone">0</div></div>
+        </div>
+
+        <div class="filters">
+          <button class="chip active" data-filter="alle" type="button">Alle</button>
+          <button class="chip" data-filter="ny" type="button">Nye</button>
+          <button class="chip" data-filter="spilles" type="button">Spilles nå</button>
+          <button class="chip" data-filter="ferdig" type="button">Ferdig</button>
+        </div>
+
+        <div class="inline" style="margin-bottom:14px">
+          <button id="exportBtn" class="secondary" type="button">Last ned CSV</button>
+          <button id="clearBtn" class="danger" type="button">Tøm alle ønsker</button>
+        </div>
+
+        <div id="wishList" class="wish-list"></div>
+      </div>
+    </section>
+
+    <section id="info" class="section">
+      <div class="grid">
+        <div class="card">
+          <h2>Slik bruker du appen</h2>
+          <p class="muted small">Appen fungerer både på mobil og PC.</p>
+          <ol class="muted" style="line-height:1.7;padding-left:20px">
+            <li>Last opp HTML-filen til en nettside.</li>
+            <li>Åpne siden på PC-en til DJ-en.</li>
+            <li>La gjestene skanne QR-koden med mobilen.</li>
+            <li>Bruk DJ-oversikten på PC.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h2>Viktig å vite</h2>
+          <ul class="muted" style="line-height:1.7;padding-left:20px">
+            <li>Denne versjonen er ferdig som nettside og klar til opplasting.</li>
+            <li>Du kan legge inn egen logo ved å fylle inn <code>const LOGO_URL = ""</code> i filen.</li>
+            <li>Ønskene lagres i nettleseren på enheten som brukes.</li>
+            <li>For én felles live-liste for alle mobiler samtidig trengs Google Sheets eller database.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">Klar til å legges ut som vanlig nettside.</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "dj_song_requests_ready";
+    const LOGO_URL = "https://image2url.com/r2/default/images/1774815681671-76ddda15-20e7-4ba2-9a79-1a7f66b752e5.png";
+    let activeFilter = "alle";
+
+    const viewTabs = document.querySelectorAll(".tab");
+    const sections = document.querySelectorAll(".section");
+    const wishForm = document.getElementById("wishForm");
+    const wishList = document.getElementById("wishList");
+    const searchInput = document.getElementById("searchInput");
+    const okMsg = document.getElementById("okMsg");
+    const errMsg = document.getElementById("errMsg");
+
+    function escapeHtml(text){return String(text||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");}
+    function getWishes(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]}catch{return []}}
+    function saveWishes(items){localStorage.setItem(STORAGE_KEY, JSON.stringify(items))}
+    function showBox(el){el.style.display="block";setTimeout(()=>{el.style.display="none"},2500)}
+    function setLogo(){if(!LOGO_URL) return; document.getElementById("logoBox").innerHTML='<img src="'+LOGO_URL+'" alt="Logo">';}
+    function setView(view){sections.forEach(s=>s.classList.remove("active"));document.getElementById(view).classList.add("active");viewTabs.forEach(btn=>btn.classList.toggle("active", btn.dataset.view===view));if(view==="dj") renderWishes();}
+    viewTabs.forEach(btn=>btn.addEventListener("click",()=>setView(btn.dataset.view)));
+
+    wishForm.addEventListener("submit",(e)=>{
+      e.preventDefault(); okMsg.style.display="none"; errMsg.style.display="none";
+      const item={id:String(Date.now())+Math.random().toString(16).slice(2),createdAt:new Date().toLocaleString("no-NO"),status:"ny",name:document.getElementById("name").value.trim(),tableInfo:document.getElementById("tableInfo").value.trim(),song:document.getElementById("song").value.trim(),artist:document.getElementById("artist").value.trim(),genre:document.getElementById("genre").value.trim(),message:document.getElementById("message").value.trim()};
+      if(!item.song){showBox(errMsg);return;}
+      const wishes=getWishes(); wishes.push(item); saveWishes(wishes); wishForm.reset(); showBox(okMsg);
+    });
+
+    function setStatus(id,status){saveWishes(getWishes().map(item=>item.id===id?{...item,status}:item));renderWishes();}
+    function deleteWish(id){saveWishes(getWishes().filter(item=>item.id!==id));renderWishes();}
+    window.setStatus=setStatus; window.deleteWish=deleteWish;
+
+    function renderStats(items){
+      document.getElementById("statTotal").textContent=items.length;
+      document.getElementById("statNew").textContent=items.filter(i=>i.status==="ny").length;
+      document.getElementById("statPlaying").textContent=items.filter(i=>i.status==="spilles").length;
+      document.getElementById("statDone").textContent=items.filter(i=>i.status==="ferdig").length;
+    }
+
+    function renderWishes(){
+      const all=getWishes(); renderStats(all);
+      let items=[...all].reverse(); const query=searchInput.value.trim().toLowerCase();
+      if(activeFilter!=="alle") items=items.filter(item=>item.status===activeFilter);
+      if(query){items=items.filter(item=>(item.song||"").toLowerCase().includes(query)||(item.artist||"").toLowerCase().includes(query)||(item.name||"").toLowerCase().includes(query)||(item.message||"").toLowerCase().includes(query));}
+      if(!items.length){wishList.innerHTML='<div class="empty">Ingen ønsker å vise.</div>';return;}
+      wishList.innerHTML=items.map(item=>{
+        const artist=item.artist?` – ${escapeHtml(item.artist)}`:"";
+        const who=item.name?`Ønske fra ${escapeHtml(item.name)}`:"Anonymt ønske";
+        const place=item.tableInfo?` · ${escapeHtml(item.tableInfo)}`:"";
+        const genre=item.genre?`<span class="tag">${escapeHtml(item.genre)}</span>`:"";
+        const msg=item.message?`<div class="small muted" style="margin:8px 0 10px">${escapeHtml(item.message)}</div>`:"";
+        const statusClass=item.status==="ny"?"new":item.status==="spilles"?"playing":"done";
+        const statusText=item.status==="ny"?"Nytt":item.status==="spilles"?"Spilles nå":"Ferdig";
+        return `<article class="wish"><h3>${escapeHtml(item.song)}${artist}</h3><div class="meta">${who}${place} · ${escapeHtml(item.createdAt)}</div><div class="tags"><span class="tag ${statusClass}">${statusText}</span>${genre}</div>${msg}<div class="inline" style="margin-top:8px"><button class="secondary" type="button" onclick="setStatus('${item.id}','ny')">Marker som ny</button><button class="warning" type="button" onclick="setStatus('${item.id}','spilles')">Spilles nå</button><button class="secondary" type="button" onclick="setStatus('${item.id}','ferdig')">Ferdig</button><button class="danger" type="button" onclick="deleteWish('${item.id}')">Slett</button></div></article>`;
+      }).join("");
+    }
+
+    document.querySelectorAll(".chip").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));btn.classList.add("active");activeFilter=btn.dataset.filter;renderWishes();}));
+    searchInput.addEventListener("input", renderWishes);
+    document.getElementById("clearBtn").addEventListener("click",()=>{if(confirm("Er du sikker på at du vil slette alle ønsker?")){localStorage.removeItem(STORAGE_KEY);renderWishes();}});
+    document.getElementById("exportBtn").addEventListener("click",()=>{
+      const items=getWishes(); if(!items.length){alert("Det finnes ingen ønsker å laste ned."); return;}
+      const rows=[["Tid","Status","Navn","Bord","Sang","Artist","Sjanger","Melding"],...items.map(i=>[i.createdAt,i.status,i.name,i.tableInfo,i.song,i.artist,i.genre,i.message])];
+      const csv=rows.map(row=>row.map(value=>`"${String(value||"").replaceAll('"','""')}"`).join(";")).join("\n");
+      const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="dj-sangonsker.csv"; a.click(); URL.revokeObjectURL(a.href);
+    });
+
+    function renderQr(){const url=window.location.href.split("#")[0];document.getElementById("currentUrl").textContent=url;document.getElementById("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=500x500&data="+encodeURIComponent(url);}
+    setLogo(); renderQr(); renderWishes();
+  </script>
+</body>
+</html>
